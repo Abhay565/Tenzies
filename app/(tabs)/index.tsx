@@ -1,98 +1,144 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { useState } from "react";
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+const [selectedNum, setSelectedNum] = useState([]);
+
+  const chunkArray = (arr, size) => {
+    const result = [];
+    for (let i = 0; i < arr.length; i += size) {
+      result.push(arr.slice(i, i + size));
+    }
+    return result;
+  };
+  const data = [1, 2, 3, 4, 5, 6, 7, 8, 9, 2];
+  const columns = chunkArray(data, 2);
+  return (
+    <View style={styles.mainContainer}>
+      <View style={styles.constainer}>
+        <View style={styles.titleContainer}>
+          <Text style={styles.text}>Tenzies</Text>
+        </View>
+        <View style={styles.innerConatainer}>
+          <Text style={styles.innerText}>
+            Roll untill the dice are the same. Click each die to freeze it at
+            its current value between rolls
+          </Text>
+        </View>
+        <FlatList
+          data={columns}
+          horizontal
+          keyExtractor={(_, index) => index.toString()}
+          showsHorizontalScrollIndicator={false}
+          renderItem={({ item,index }) => (
+            <View style={styles.column}>
+              {item.map((num: any) => (
+                <TouchableOpacity
+                  key={index}
+                  style={num === selectedNum ? [styles.touchableListItem, {backgroundColor: "#7fe75cff"}] : styles.touchableListItem}
+                  // onDoubleClick={() => {
+                  //   setSelectedNum([]);
+                  //   console.log("deselected",selectedNum);
+                  // }}
+                  onPress={() => {
+                    if (selectedNum.length >1 ) {
+                    console.log("already selected",selectedNum.push(num));
+                    } else {
+                      setSelectedNum(num);
+                      console.log("selected",selectedNum);
+                    }
+                  }}
+                >
+                  <Text style={styles.touchableText}>{num}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+        />
+
+        <TouchableOpacity style={styles.button}>
+          <Text style={styles.buttonText}>Roll</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  mainContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#0b2434",
+  },
+  constainer: {
+    height: "50%",
+    width: "85%",
+    borderRadius: 16,
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
+  },
   titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+    marginTop: 16,
+    alignItems: "center",
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  text: {
+    fontSize: 24,
+    fontWeight: "600",
+    color: "#120909ff",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  innerConatainer: {
+    marginTop: 16,
+    alignItems: "center",
+    marginHorizontal: 8,
+    marginBottom: 16,
+  },
+  column: {
+    justifyContent: "space-between",
+    gap: 4,
+    marginHorizontal: 4,
+  },
+  innerText: {
+    fontSize: 16,
+    fontWeight: "400",
+    color: "#120909ff",
+    textAlign: "center",
+  },
+  button: {
+    marginHorizontal: 24,
+    paddingVertical: 12,
+    backgroundColor: "#5035ff",
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 32,
+    marginBottom: 16,
+  },
+  buttonText: {
+    fontSize: 18,
+    fontWeight: "500",
+    color: "white",
+  },
+  touchableListItem: {
+    width: 30,
+    height: 30,
+    margin: 8,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "white",
+    borderRadius: 8,
+    shadowOpacity: 0,
+    shadowOffset: { width: 2, height: 2 },
+  },
+  touchableText: {
+    fontSize: 24,
+    fontWeight: "600",
+    color: "black",
   },
 });
